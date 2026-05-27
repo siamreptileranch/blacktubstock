@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRR2 — Black Tub BD Stock</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+:root{
+  --blue:#1877f2;--blue-dk:#166fe5;--blue-lt:#e7f3ff;
+  --bg:#f0f2f5;--surface:#fff;--border:#dde1e7;
+  --text:#050505;--muted:#65676b;--hover:#f2f2f2;
+  --green:#42b72a;--green-lt:#e6f4ea;
+  --red:#fa3e3e;--red-lt:#fdeaea;
+  --amber:#f7b928;--amber-lt:#fff3cd;
+  --orange:#ff6b00;--orange-lt:#fff0e6;
+  --purple:#8b5cf6;--purple-lt:#f0ebff;
+  --teal:#0ea5e9;--teal-lt:#e0f2fe;
+  --font:'Inter',sans-serif;--r:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;min-height:100vh}
+
+/* NAV */
+.nav{background:var(--blue);height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;position:sticky;top:0;z-index:300;box-shadow:0 2px 6px rgba(24,119,242,.3);gap:10px}
+.nav-logo{display:flex;align-items:center;gap:9px;color:#fff;white-space:nowrap}
+.nav-ico{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.nav-name{font-size:15px;font-weight:700;line-height:1.2}
+.nav-sub{font-size:10px;color:rgba(255,255,255,.75);font-weight:400}
+.nav-right{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.sync-pill{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);white-space:nowrap}
+.nav-clock{font-size:11px;color:rgba(255,255,255,.75);white-space:nowrap}
+
+/* LAYOUT */
+.layout{display:grid;grid-template-columns:210px 1fr;min-height:calc(100vh - 54px)}
+
+/* SIDEBAR */
+.sidebar{background:var(--surface);border-right:1px solid var(--border);padding:12px 8px;display:flex;flex-direction:column;gap:2px;position:sticky;top:54px;height:calc(100vh - 54px);overflow-y:auto}
+.sb-title{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;padding:6px 8px 4px;margin-top:4px}
+.sb-btn{display:flex;align-items:center;gap:7px;padding:7px 8px;border-radius:var(--r);border:none;background:transparent;width:100%;font-family:var(--font);font-size:12px;font-weight:500;color:var(--text);cursor:pointer;text-align:left;transition:background .1s}
+.sb-btn:hover{background:var(--hover)}
+.sb-btn.active{background:var(--blue-lt);color:var(--blue)}
+.sb-btn.active .sb-cnt{background:rgba(24,119,242,.15);color:var(--blue)}
+.sb-ico{font-size:14px;flex-shrink:0;width:18px;text-align:center}
+.sb-cnt{margin-left:auto;font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px;background:var(--bg);color:var(--muted)}
+.sb-cnt.red{background:var(--red-lt);color:var(--red)}
+.sb-cnt.amber{background:var(--amber-lt);color:#856404}
+.sb-cnt.green{background:var(--green-lt);color:var(--green)}
+.sb-cnt.purple{background:var(--purple-lt);color:var(--purple)}
+.sb-div{height:1px;background:var(--border);margin:5px 2px}
+.sb-leg{padding:6px 8px;font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.leg-dot{width:9px;height:9px;border-radius:3px;flex-shrink:0}
+
+/* MAIN */
+.main{padding:14px;overflow-y:auto}
+
+/* ALERT BANNER */
+.alert-banner{background:var(--red-lt);border:1px solid #fca5a5;border-radius:var(--r);padding:10px 14px;margin-bottom:12px;font-size:12px;font-weight:600;color:#7f1d1d;display:none;align-items:center;gap:8px;flex-wrap:wrap}
+.alert-banner.show{display:flex}
+
+/* SUMMARY STRIP */
+.sum-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:7px;margin-bottom:12px}
+.sum-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:10px 8px;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sum-val{font-size:20px;font-weight:700;line-height:1}
+.sum-lbl{font-size:9px;color:var(--muted);margin-top:2px;font-weight:600;letter-spacing:.03em}
+.sum-lbl-my{font-size:8px;color:var(--muted)}
+
+/* TOOLBAR */
+.toolbar{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:8px 12px;margin-bottom:11px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.search-wrap{flex:1;min-width:140px;position:relative}
+.search-ico{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px;pointer-events:none}
+.search-inp{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:20px;padding:6px 10px 6px 30px;font-size:13px;font-family:var(--font);color:var(--text);outline:none}
+.search-inp:focus{border-color:var(--blue);background:#fff}
+.fpill{padding:5px 10px;border-radius:20px;border:1.5px solid var(--border);background:var(--bg);font-size:11px;font-weight:600;cursor:pointer;font-family:var(--font);color:var(--muted);white-space:nowrap;transition:all .1s}
+.fpill:hover,.fpill.active{border-color:var(--blue);background:var(--blue-lt);color:var(--blue)}
+.fb-btn{background:var(--blue);color:#fff;border:none;border-radius:var(--r);padding:7px 13px;font-size:12px;font-weight:600;font-family:var(--font);cursor:pointer;transition:background .15s;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.fb-btn:hover{background:var(--blue-dk)}
+.fb-btn.sm{font-size:11px;padding:5px 10px}
+
+/* RACK SECTIONS */
+.rack-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);margin-bottom:9px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.rack-header{display:flex;align-items:center;gap:9px;padding:9px 13px;cursor:pointer;user-select:none;background:#fafbfc;border-bottom:1px solid var(--border);transition:background .1s}
+.rack-header:hover{background:var(--hover)}
+.rack-toggle{font-size:10px;color:var(--muted);transition:transform .2s;flex-shrink:0}
+.rack-toggle.open{transform:rotate(90deg)}
+.rack-num{font-size:15px;font-weight:700;min-width:55px}
+.rack-sub{font-size:11px;color:var(--muted)}
+.rack-pills{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap;align-items:center}
+.rpill{font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.rpill.sick{background:var(--red-lt);color:#7f1d1d}
+.rpill.skinny{background:var(--amber-lt);color:#856404}
+.rpill.sell{background:var(--green-lt);color:#1a5c0c}
+.rpill.cull{background:var(--purple-lt);color:var(--purple)}
+.rpill.med{background:var(--teal-lt);color:#0c4a6e}
+.rpill.bd{background:var(--bg);color:var(--muted);border:1px solid var(--border)}
+
+/* ROW ROWS inside rack */
+.rack-body{display:none;padding:10px 12px}
+.rack-body.open{display:block}
+.row-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+
+/* ROW CARD (one per A/B/C/D/E inside a rack) */
+.row-card{background:var(--bg);border:2px solid var(--border);border-radius:var(--r);padding:9px;cursor:pointer;transition:border-color .15s,box-shadow .1s;position:relative;min-height:130px;display:flex;flex-direction:column;gap:4px}
+.row-card:hover{border-color:var(--blue);box-shadow:0 2px 8px rgba(24,119,242,.12)}
+.row-card.sick{border-color:var(--red);background:var(--red-lt)}
+.row-card.skinny{border-color:var(--amber);background:var(--amber-lt)}
+.row-card.handicap{border-color:var(--purple);background:var(--purple-lt)}
+.row-card.medicine{border-color:var(--teal);background:var(--teal-lt)}
+.row-card.cull{border-color:var(--purple);background:var(--purple-lt)}
+.row-card.sell{border-color:var(--green);background:var(--green-lt)}
+.row-card.empty{opacity:.45;border-style:dashed}
+.rc-id{font-size:10px;font-weight:700;color:var(--muted)}
+.rc-count{font-size:22px;font-weight:700;line-height:1;color:var(--text)}
+.rc-count.has-bd{color:var(--blue)}
+.rc-morph{font-size:10px;color:var(--blue);font-weight:600;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:12px}
+.rc-weight{font-size:10px;color:var(--muted)}
+.rc-tags{display:flex;flex-wrap:wrap;gap:2px;margin-top:auto}
+.rtag{font-size:9px;font-weight:700;padding:1px 5px;border-radius:4px}
+.rtag.sick{background:var(--red-lt);color:#7f1d1d}
+.rtag.skinny{background:var(--amber-lt);color:#856404}
+.rtag.handicap{background:var(--purple-lt);color:var(--purple)}
+.rtag.medicine{background:var(--teal-lt);color:#0c4a6e}
+.rtag.cull{background:var(--purple-lt);color:var(--purple)}
+.rtag.sell{background:var(--green-lt);color:#1a5c0c}
+.rc-note{font-size:9px;color:var(--muted);overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
+.rc-updated{font-size:8px;color:var(--muted);margin-top:auto}
+.rc-edit{position:absolute;top:5px;right:5px;width:20px;height:20px;border-radius:4px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .1s}
+.row-card:hover .rc-edit{opacity:1}
+
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:400;align-items:flex-start;justify-content:center;padding:52px 14px 20px;overflow-y:auto}
+.overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:12px;width:100%;max-width:480px;box-shadow:0 16px 48px rgba(0,0,0,.25)}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border)}
+.modal-title{font-size:16px;font-weight:700}
+.modal-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.modal-close{width:30px;height:30px;border-radius:50%;border:none;background:var(--bg);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;color:var(--muted);flex-shrink:0;font-family:var(--font)}
+.modal-close:hover{background:var(--border)}
+.modal-body{padding:14px 18px;max-height:72vh;overflow-y:auto}
+.modal-footer{padding:10px 18px;border-top:1px solid var(--border);display:flex;gap:7px;justify-content:flex-end}
+.field{margin-bottom:11px}
+.flabel{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;margin-bottom:4px;display:flex;align-items:center;gap:5px}
+.flabel-my{font-size:9px;color:var(--muted);font-weight:400;text-transform:none}
+.finput{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r);padding:8px 11px;font-size:13px;font-family:var(--font);color:var(--text);outline:none;transition:border-color .15s}
+.finput:focus{border-color:var(--blue);background:#fff}
+.ftextarea{resize:vertical;min-height:55px}
+/* STATUS TOGGLES */
+.status-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:11px}
+.stog{display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:var(--r);border:1.5px solid var(--border);cursor:pointer;user-select:none;font-size:12px;font-weight:600;transition:all .1s;background:var(--bg)}
+.stog:hover{border-color:var(--blue);background:var(--blue-lt)}
+.stog.on-sick{border-color:var(--red);background:var(--red-lt);color:#7f1d1d}
+.stog.on-skinny{border-color:var(--amber);background:var(--amber-lt);color:#856404}
+.stog.on-handicap{border-color:var(--purple);background:var(--purple-lt);color:var(--purple)}
+.stog.on-medicine{border-color:var(--teal);background:var(--teal-lt);color:#0c4a6e}
+.stog.on-cull{border-color:var(--purple);background:var(--purple-lt);color:var(--purple)}
+.stog.on-sell{border-color:var(--green);background:var(--green-lt);color:#1a5c0c}
+.stog-my{font-size:9px;font-weight:400;color:var(--muted);display:block;margin-top:1px}
+
+/* CAGE COUNT SELECTOR inside modal — show individual cage count */
+.cage-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:5px;margin-top:6px;max-height:200px;overflow-y:auto}
+.cage-slot{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:5px 6px;text-align:center}
+.cage-slot-id{font-size:9px;color:var(--muted);font-weight:700}
+.cage-slot-inp{width:100%;background:#fff;border:1px solid var(--border);border-radius:4px;padding:3px 4px;font-size:12px;font-weight:700;text-align:center;font-family:var(--font);color:var(--text);outline:none;margin-top:3px}
+.cage-slot-inp:focus{border-color:var(--blue)}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--blue);color:#fff;padding:10px 18px;border-radius:var(--r);font-size:13px;font-weight:500;opacity:0;transition:all .25s;z-index:999;pointer-events:none;white-space:nowrap;box-shadow:0 4px 16px rgba(24,119,242,.4)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(max-width:640px){
+  .layout{grid-template-columns:1fr}.sidebar{display:none}
+  .row-grid{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+
+
+<!-- LOADING OVERLAY -->
+<div id="loading-overlay" style="position:fixed;inset:0;background:rgba(240,242,245,.92);z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px">
+  <div style="width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite"></div>
+  <div style="font-size:14px;font-weight:600;color:var(--muted)">Loading stock data… · ဒေတာဖွင့်နေသည်…</div>
+</div>
+<style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+<nav class="nav">
+  <div class="nav-logo">
+    <div class="nav-ico">🐊</div>
+    <div>
+      <div class="nav-name">Black Tub BD Stock Manager</div>
+      <div class="nav-sub">SRR2 · ကင်းပြားငယ် စာရင်းပြုစုမှုစနစ်</div>
+    </div>
+  </div>
+  <div class="nav-right">
+    <span class="sync-pill" id="sync-pill" onclick="syncAll()" title="Click to sync all · နှိပ်၍ sync လုပ်ပါ" style="cursor:pointer">⬤ Connecting…</span>
+    <span id="last-sync" style="font-size:10px;color:rgba(255,255,255,.6);white-space:nowrap"></span>
+    <button type="button" onclick="syncAll()" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:5px 11px;font-size:11px;font-weight:700;cursor:pointer;font-family:var(--font);white-space:nowrap">☁️ Sync</button>
+    <span class="sync-pill" id="total-pill">⬤ ၀ ကောင်</span>
+    <span class="nav-clock" id="clock"></span>
+  </div>
+</nav>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sb-title">ကြည့်ရှုမှု · Views</div>
+    <button type="button" class="sb-btn active" id="sv-all"      onclick="setView('all')"><span class="sb-ico">📋</span>အားလုံး · All<span class="sb-cnt" id="sc-all">0</span></button>
+    <button type="button" class="sb-btn"        id="sv-sick"     onclick="setView('sick')"><span class="sb-ico">🔴</span>နာမကျန်း · Sick<span class="sb-cnt red" id="sc-sick">0</span></button>
+    <button type="button" class="sb-btn"        id="sv-skinny"   onclick="setView('skinny')"><span class="sb-ico">⚖️</span>ပိန်ချောင်း · Skinny<span class="sb-cnt amber" id="sc-skinny">0</span></button>
+    <button type="button" class="sb-btn"        id="sv-handicap" onclick="setView('handicap')"><span class="sb-ico">♿</span>မသန်မစွမ်း · Handicap<span class="sb-cnt purple" id="sc-handicap">0</span></button>
+    <button type="button" class="sb-btn"        id="sv-medicine" onclick="setView('medicine')"><span class="sb-ico">💊</span>ဆေးတိုက် · Medicine<span class="sb-cnt amber" id="sc-medicine">0</span></button>
+    <button type="button" class="sb-btn"        id="sv-cull"     onclick="setView('cull')"><span class="sb-ico">🔵</span>ဖယ်ရှားရန် · Cull<span class="sb-cnt purple" id="sc-cull">0</span></button>
+    <button type="button" class="sb-btn"        id="sv-sell"     onclick="setView('sell')"><span class="sb-ico">🟢</span>ရောင်းရန် · Ready to sell<span class="sb-cnt green" id="sc-sell">0</span></button>
+
+    <div class="sb-div"></div>
+    <div class="sb-title">ဘေးနှစ်ဖက် · Sides</div>
+    <button type="button" class="sb-btn" id="sf-all"   onclick="setSide('all')"><span class="sb-ico">🗂</span>ဘေးနှစ်ဖက် · Both sides</button>
+    <button type="button" class="sb-btn" id="sf-left"  onclick="setSide('left')"><span class="sb-ico">◀</span>ဘယ်ဘက် · Left (1–6)</button>
+    <button type="button" class="sb-btn" id="sf-right" onclick="setSide('right')"><span class="sb-ico">▶</span>ညာဘက် · Right (24–28)</button>
+
+    <div class="sb-div"></div>
+    <div class="sb-title">အရောင်သင်္ကေတ · Legend</div>
+    <div class="sb-leg"><span class="leg-dot" style="background:var(--red)"></span>🔴 နာမကျန်း (Sick)</div>
+    <div class="sb-leg"><span class="leg-dot" style="background:var(--amber)"></span>⚖️ ပိန် (Skinny)</div>
+    <div class="sb-leg"><span class="leg-dot" style="background:var(--purple)"></span>♿ မသန်မစွမ်း (Handicap)</div>
+    <div class="sb-leg"><span class="leg-dot" style="background:var(--teal)"></span>💊 ဆေးတိုက် (Medicine)</div>
+    <div class="sb-leg"><span class="leg-dot" style="background:var(--purple)"></span>🔵 ဖယ်ရှားရန် (Cull)</div>
+    <div class="sb-leg"><span class="leg-dot" style="background:var(--green)"></span>🟢 ရောင်းရန် (Sell)</div>
+
+    <div class="sb-div"></div>
+    <button type="button" class="sb-btn" onclick="exportCSV()" style="color:var(--blue)">⬇ CSV ထုတ်ယူရန်</button>
+    <button type="button" class="sb-btn" onclick="syncAll()" style="color:var(--blue);font-weight:700">☁️ Sheet သို့သိမ်းရန် · Sync all</button>
+    <button type="button" class="sb-btn" onclick="clearAll()" style="color:var(--red)">↺ ဒေတာအားလုံးဖျက်ရန်</button>
+  </aside>
+
+  <main class="main">
+
+    <!-- ALERT -->
+    <div class="alert-banner" id="alert-banner">
+      <span>🚨</span><span id="alert-text"></span>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="sum-strip" id="sum-strip"></div>
+
+    <!-- TOOLBAR -->
+    <div class="toolbar">
+      <div class="search-wrap">
+        <span class="search-ico">🔍</span>
+        <input class="search-inp" id="search" placeholder="ရှာရန်... cage, morph, notes" oninput="render()">
+      </div>
+      <button type="button" class="fpill active" id="fp-all"      onclick="setFilter('all')">အားလုံး All</button>
+      <button type="button" class="fpill"        id="fp-sick"     onclick="setFilter('sick')">🔴 Sick</button>
+      <button type="button" class="fpill"        id="fp-skinny"   onclick="setFilter('skinny')">⚖️ Skinny</button>
+      <button type="button" class="fpill"        id="fp-medicine" onclick="setFilter('medicine')">💊 Medicine</button>
+      <button type="button" class="fpill"        id="fp-cull"     onclick="setFilter('cull')">🔵 Cull</button>
+      <button type="button" class="fpill"        id="fp-sell"     onclick="setFilter('sell')">🟢 Sell</button>
+      <button type="button" class="fb-btn" style="background:var(--green)" onclick="syncAll()">☁️ Sync</button>
+      <button type="button" class="fb-btn" onclick="openAddModal()">＋ အသစ်ထည့်ရန်</button>
+    </div>
+
+    <!-- BOARD -->
+    <div id="board"></div>
+
+  </main>
+</div>
+
+<!-- CAGE EDIT MODAL -->
+<div class="overlay" id="cage-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="modal-title">Row 1 — Row A</div>
+        <div class="modal-sub" id="modal-sub">28 ကောင်ပြားငယ်လှောင်အိမ်</div>
+      </div>
+      <button type="button" class="modal-close" onclick="closeModal('cage-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- INDIVIDUAL CAGE COUNTS -->
+      <div class="field">
+        <div class="flabel">ကင်းပြားရေတွက် · Dragon count per cage <span class="flabel-my">(တစ်ကင်းချင်းစီ)</span></div>
+        <div class="cage-slots" id="cage-slots"></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="field">
+          <label class="flabel">ပျမ်းမျှကြိမ်းပိုင်း · Avg weight (g)</label>
+          <input class="finput" type="number" id="f-weight" min="0" step="0.1" placeholder="e.g. 12.5">
+        </div>
+        <div class="field">
+          <label class="flabel">Morph / အရောင်</label>
+          <input class="finput" id="f-morph" placeholder="e.g. HET ALBINO, ZERO...">
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="flabel">အခြေအနေ · Status flags <span class="flabel-my">(တစ်ခုထက်ပိုရွေးနိုင်)</span></div>
+        <div class="status-grid">
+          <div class="stog" id="stog-sick"     onclick="toggleStog('sick')">🔴 Sick<span class="stog-my">နာမကျန်းသောကင်းပြား</span></div>
+          <div class="stog" id="stog-skinny"   onclick="toggleStog('skinny')">⚖️ Skinny<span class="stog-my">ပိန်သောကင်းပြား</span></div>
+          <div class="stog" id="stog-handicap" onclick="toggleStog('handicap')">♿ Handicap<span class="stog-my">မသန်မစွမ်း</span></div>
+          <div class="stog" id="stog-medicine" onclick="toggleStog('medicine')">💊 Medicine<span class="stog-my">ဆေးတိုက်နေသည်</span></div>
+          <div class="stog" id="stog-cull"     onclick="toggleStog('cull')">🔵 Cull<span class="stog-my">ဖယ်ရှားရန်</span></div>
+          <div class="stog" id="stog-sell"     onclick="toggleStog('sell')">🟢 Ready to sell<span class="stog-my">ရောင်းချနိုင်ပြီ</span></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="flabel">မှတ်ချက် · Notes</label>
+        <textarea class="finput ftextarea" id="f-notes" placeholder="ကုသမှု၊ အကြောင်းအရာများ..."></textarea>
+      </div>
+      <div class="field">
+        <label class="flabel">ဝန်ထမ်းနာမည် · Updated by</label>
+        <input class="finput" id="f-updby" placeholder="သင့်နာမည်ထည့်ပါ...">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="fb-btn" style="background:var(--bg);color:var(--text);border:1px solid var(--border)" onclick="closeModal('cage-modal')">မလုပ်ပါ Cancel</button>
+      <button type="button" class="fb-btn" id="save-btn" onclick="saveCage()">💾 သိမ်းရန် Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- SELECT MODAL -->
+<div class="overlay" id="sel-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div><div class="modal-title">ကင်းပြားအိမ်ရွေးပါ · Select cage</div><div class="modal-sub">ဘေးနှင့် ကင်းပြားနံပါတ်ရွေးချယ်ပါ</div></div>
+      <button type="button" class="modal-close" onclick="closeModal('sel-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <div class="flabel">ဘေး · Side</div>
+        <div style="display:flex;gap:7px">
+          <button type="button" id="side-left-btn"  onclick="selSide('left')"  style="flex:1;padding:9px;border-radius:var(--r);border:1.5px solid var(--border);background:var(--bg);cursor:pointer;font-family:var(--font);font-size:13px;font-weight:600;transition:all .1s">◀ ဘယ်ဘက် Left (1–6)</button>
+          <button type="button" id="side-right-btn" onclick="selSide('right')" style="flex:1;padding:9px;border-radius:var(--r);border:1.5px solid var(--border);background:var(--bg);cursor:pointer;font-family:var(--font);font-size:13px;font-weight:600;transition:all .1s">▶ ညာဘက် Right (24–28)</button>
+        </div>
+      </div>
+      <div class="field">
+        <div class="flabel">ကင်းနံပါတ် · Row number</div>
+        <select class="finput" id="sel-rack" style="appearance:none"></select>
+      </div>
+      <div class="field">
+        <div class="flabel">တန်း · Row</div>
+        <div style="display:flex;gap:6px" id="sel-row-btns"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="fb-btn" style="background:var(--bg);color:var(--text);border:1px solid var(--border)" onclick="closeModal('sel-modal')">Cancel</button>
+      <button type="button" class="fb-btn" onclick="confirmSel()">ရွေးချယ်မည် Open →</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STRUCTURE ─────────────────────────────────────────────────────
+// Left side:  racks 1–6   (bottom row=1, top row=6)
+// Right side: racks 24–28 (bottom row=24, top row=28)
+// Each rack has rows A, B, C, D, E
+// Row A,B,D,E: 28 black cages numbered 1–28
+// Row C:       35 black cages numbered 1–35
+// Cage ID: "1A-1", "1A-2"... "1A-28" (rack-row-cagenum)
+// We store per RACK-ROW combo: DATA["1A"] = {cages:{1:n, 2:n,...}, morph, weight, statuses, notes}
+
+var LEFT_RACKS  = [1,2,3,4,5,6];
+var RIGHT_RACKS = [24,25,26,27,28];
+var ALL_RACKS   = LEFT_RACKS.concat(RIGHT_RACKS);
+var ROWS        = ['A','B','C','D','E'];
+var CAGE_COUNT  = {A:28,B:28,C:35,D:28,E:28};
+
+// All rack-row keys
+var ALL_KEYS = [];
+ALL_RACKS.forEach(function(r){ ROWS.forEach(function(row){ ALL_KEYS.push(r+''+row); }); });
+
+// ── DATA ──────────────────────────────────────────────────────────
+function loadData(){ try{ var d=localStorage.getItem('srr2_bt2'); return d?JSON.parse(d):{};} catch(e){return {};}}
+function saveData(){ localStorage.setItem('srr2_bt2', JSON.stringify(DATA)); }
+var DATA = loadData();
+
+function getKey(rack,row){ return rack+''+row; }
+function getRR(key){ // returns {rack, row}
+  var row=key.slice(-1), rack=parseInt(key.slice(0,-1));
+  return {rack:rack, row:row};
+}
+function getEntry(key){
+  return DATA[key]||{cages:{},morph:'',weight:'',statuses:{},notes:'',updatedBy:'',updatedAt:''};
+}
+function totalInKey(key){
+  var e=getEntry(key);
+  var t=0;
+  var max=CAGE_COUNT[key.slice(-1)]||28;
+  for(var i=1;i<=max;i++) t+=parseInt(e.cages[i]||0);
+  return t;
+}
+
+// ── STATE ─────────────────────────────────────────────────────────
+var currentView='all', currentSide='all', currentFilter='all';
+var editingKey=null, modalSt={};
+var selSideVal='left', selRackVal=1, selRowVal='A';
+var sectionOpen={};
+
+// ── HELPERS ───────────────────────────────────────────────────────
+function pad(n){return String(n).padStart(2,'0');}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function nowStr(){var d=new Date();return d.toISOString().slice(0,10)+' '+pad(d.getHours())+':'+pad(d.getMinutes());}
+function todayStr(){return new Date().toISOString().slice(0,10);}
+function showToast(m,d){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},d||2200);}
+function tick(){var d=new Date();document.getElementById('clock').textContent=pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());}
+setInterval(tick,1000);tick();
+
+// ── FILTER ────────────────────────────────────────────────────────
+function setView(v){
+  currentView=v;
+  document.querySelectorAll('.sb-btn[id^="sv-"]').forEach(function(b){b.classList.remove('active');});
+  var el=document.getElementById('sv-'+v); if(el)el.classList.add('active');
+  render();
+}
+function setSide(s){
+  currentSide=s;
+  document.querySelectorAll('.sb-btn[id^="sf-"]').forEach(function(b){b.classList.remove('active');});
+  var el=document.getElementById('sf-'+s); if(el)el.classList.add('active');
+  render();
+}
+function setFilter(f){
+  currentFilter=f;
+  document.querySelectorAll('.fpill').forEach(function(b){b.classList.remove('active');});
+  var el=document.getElementById('fp-'+f); if(el)el.classList.add('active');
+  render();
+}
+
+function keyMatches(key){
+  var rr=getRR(key);
+  if(currentSide==='left'  && LEFT_RACKS.indexOf(rr.rack)===-1) return false;
+  if(currentSide==='right' && RIGHT_RACKS.indexOf(rr.rack)===-1) return false;
+  var e=getEntry(key);
+  var st=e.statuses||{};
+  if(currentView!=='all'   && !st[currentView])   return false;
+  if(currentFilter!=='all' && !st[currentFilter]) return false;
+  var q=(document.getElementById('search').value||'').toLowerCase();
+  if(q && !key.toLowerCase().includes(q) && !(e.morph||'').toLowerCase().includes(q) && !(e.notes||'').toLowerCase().includes(q)) return false;
+  return true;
+}
+
+// ── SUMMARY ───────────────────────────────────────────────────────
+function updateSummary(){
+  var totalBD=0, usedKeys=0;
+  var counts={sick:0,skinny:0,handicap:0,medicine:0,cull:0,sell:0};
+  ALL_KEYS.forEach(function(key){
+    var t=totalInKey(key); totalBD+=t;
+    if(t>0) usedKeys++;
+    var st=(getEntry(key).statuses||{});
+    Object.keys(counts).forEach(function(f){ if(st[f]) counts[f]++; });
+  });
+  document.getElementById('total-pill').textContent='⬤ '+totalBD.toLocaleString()+' ကောင်';
+  Object.keys(counts).forEach(function(k){
+    var el=document.getElementById('sc-'+k); if(el)el.textContent=counts[k];
+  });
+  document.getElementById('sc-all').textContent=usedKeys;
+
+  function sc(l,lm,v,c){return'<div class="sum-card"><div class="sum-val" style="color:'+c+'">'+v+'</div><div class="sum-lbl">'+l+'</div><div class="sum-lbl-my">'+lm+'</div></div>';}
+  document.getElementById('sum-strip').innerHTML=
+    sc('Total BDs','ကင်းပြားစုစုပေါင်း',totalBD.toLocaleString(),'var(--blue)')+
+    sc('Row-Rows','ရေတွက်ပြီးသောတန်း',usedKeys,'var(--text)')+
+    sc('🔴 Sick','နာမကျန်း',counts.sick,'var(--red)')+
+    sc('⚖️ Skinny','ပိန်',counts.skinny,'#856404')+
+    sc('💊 Medicine','ဆေးတိုက်',counts.medicine,'var(--teal)')+
+    sc('♿ Handicap','မသန်မစွမ်း',counts.handicap,'var(--purple)')+
+    sc('🔵 Cull','ဖယ်ရှားရန်',counts.cull,'var(--purple)')+
+    sc('🟢 Sell','ရောင်းရန်',counts.sell,'var(--green)');
+
+  var alerts=[];
+  if(counts.sick>0)  alerts.push(counts.sick+' နာမကျန်းသောတန်း (sick)');
+  if(counts.cull>0)  alerts.push(counts.cull+' ဖယ်ရှားရန်တန်း (cull)');
+  var ab=document.getElementById('alert-banner');
+  if(alerts.length>0){document.getElementById('alert-text').textContent='⚠️ '+alerts.join(' · ');ab.classList.add('show');}
+  else ab.classList.remove('show');
+}
+
+// ── RENDER ────────────────────────────────────────────────────────
+function render(){
+  updateSummary();
+  var html='';
+
+  // Group racks into left and right
+  var groups=[
+    {label:'ဘယ်ဘက် — Left Side',labelEn:'Rows 1–6',racks:LEFT_RACKS,side:'left'},
+    {label:'ညာဘက် — Right Side',labelEn:'Rows 24–28',racks:RIGHT_RACKS,side:'right'}
+  ];
+
+  groups.forEach(function(grp){
+    if(currentSide!=='all'&&currentSide!==grp.side) return;
+
+    html+='<div style="margin-bottom:6px;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;padding:0 2px">'+grp.label+' · '+grp.labelEn+'</div>';
+
+    grp.racks.forEach(function(rack){
+      var rackKeys=ROWS.map(function(row){return rack+''+row;});
+      var matchedKeys=rackKeys.filter(keyMatches);
+      if(matchedKeys.length===0&&(currentView!=='all'||currentFilter!=='all'||(document.getElementById('search').value||''))) return;
+
+      var rackBD=0,rackSick=0,rackSkinny=0,rackSell=0,rackCull=0,rackMed=0;
+      rackKeys.forEach(function(key){
+        rackBD+=totalInKey(key);
+        var st=getEntry(key).statuses||{};
+        if(st.sick)    rackSick++;
+        if(st.skinny)  rackSkinny++;
+        if(st.sell)    rackSell++;
+        if(st.cull)    rackCull++;
+        if(st.medicine)rackMed++;
+      });
+
+      var secId='rack-'+rack;
+      var isOpen=sectionOpen[secId]!==false;
+      var pills='';
+      if(rackSick>0)   pills+='<span class="rpill sick">'+rackSick+' sick</span>';
+      if(rackSkinny>0) pills+='<span class="rpill skinny">'+rackSkinny+' skinny</span>';
+      if(rackMed>0)    pills+='<span class="rpill med">'+rackMed+' med</span>';
+      if(rackSell>0)   pills+='<span class="rpill sell">'+rackSell+' sell</span>';
+      if(rackCull>0)   pills+='<span class="rpill cull">'+rackCull+' cull</span>';
+      pills+='<span class="rpill bd">🐉 '+rackBD.toLocaleString()+'</span>';
+
+      html+='<div class="rack-section">';
+      html+='<div class="rack-header" onclick="toggleSec(\''+secId+'\')">';
+      html+='<span class="rack-toggle'+(isOpen?' open':'')+'" id="arr-'+secId+'">▶</span>';
+      html+='<span class="rack-num">Row '+rack+'</span>';
+      html+='<span class="rack-sub">တန်း '+rack+' · 5 rows (A–E)</span>';
+      html+='<div class="rack-pills">'+pills+'</div>';
+      html+='</div>';
+
+      html+='<div class="rack-body'+(isOpen?' open':'')+'" id="body-'+secId+'">';
+      html+='<div class="row-grid">';
+
+      ROWS.forEach(function(row){
+        var key=rack+''+row;
+        var e=getEntry(key);
+        var total=totalInKey(key);
+        var st=e.statuses||{};
+        var show=keyMatches(key)||(currentView==='all'&&currentFilter==='all'&&!(document.getElementById('search').value||''));
+
+        if(!show){
+          html+='<div class="row-card empty"><div class="rc-id">'+key+'</div><div class="rc-count">—</div></div>';
+          return;
+        }
+
+        var cardCls='';
+        if(st.cull)       cardCls='cull';
+        else if(st.sick)  cardCls='sick';
+        else if(st.skinny)cardCls='skinny';
+        else if(st.medicine)cardCls='medicine';
+        else if(st.handicap)cardCls='handicap';
+        else if(st.sell)  cardCls='sell';
+        else if(total===0)cardCls='empty';
+
+        var tags='';
+        if(st.sick)     tags+='<span class="rtag sick">SICK</span>';
+        if(st.skinny)   tags+='<span class="rtag skinny">SKINNY</span>';
+        if(st.handicap) tags+='<span class="rtag handicap">HANDICAP</span>';
+        if(st.medicine) tags+='<span class="rtag medicine">MED</span>';
+        if(st.cull)     tags+='<span class="rtag cull">CULL</span>';
+        if(st.sell)     tags+='<span class="rtag sell">SELL</span>';
+
+        var cageMax=CAGE_COUNT[row];
+        html+='<div class="row-card '+cardCls+'" onclick="openCageModal(\''+key+'\')">';
+        html+='<button type="button" class="rc-edit" onclick="openCageModal(\''+key+'\');event.stopPropagation()">✏️</button>';
+        html+='<div class="rc-id">'+key+' <span style="font-size:8px;color:var(--muted)">('+cageMax+' cages)</span></div>';
+        html+='<div class="rc-count'+(total>0?' has-bd':'')+'">'+total+'</div>';
+        html+='<div class="rc-morph">'+esc(e.morph||'—')+'</div>';
+        html+='<div class="rc-weight">'+(e.weight?'⚖️ '+e.weight+'g':'—')+'</div>';
+        if(e.notes) html+='<div class="rc-note">'+esc(e.notes)+'</div>';
+        html+='<div class="rc-tags">'+tags+'</div>';
+        if(e.updatedAt) html+='<div class="rc-updated">'+esc(e.updatedAt.slice(0,10))+(e.updatedBy?' · '+esc(e.updatedBy):'')+'</div>';
+        html+='</div>';
+      });
+
+      html+='</div></div></div>';
+    });
+  });
+
+  document.getElementById('board').innerHTML=html||'<div style="text-align:center;padding:32px;color:var(--muted)"><div style="font-size:28px;margin-bottom:8px">🔍</div><div>ကိုက်ညီသောကင်းပြားမတွေ့ပါ · No cages match</div></div>';
+}
+
+function toggleSec(id){
+  sectionOpen[id]=sectionOpen[id]===false;
+  var b=document.getElementById('body-'+id), a=document.getElementById('arr-'+id);
+  if(b)b.classList.toggle('open',!sectionOpen[id]);
+  if(a)a.classList.toggle('open',!sectionOpen[id]);
+}
+
+// ── CAGE MODAL ────────────────────────────────────────────────────
+function openCageModal(key){
+  editingKey=key;
+  var rr=getRR(key);
+  var e=getEntry(key);
+  var cageMax=CAGE_COUNT[rr.row];
+  modalSt=Object.assign({},e.statuses||{});
+
+  document.getElementById('modal-title').textContent='Row '+rr.rack+' — Row '+rr.row+' ('+key+')';
+  document.getElementById('modal-sub').textContent=cageMax+' ကင်း · '+cageMax+' black cages';
+  document.getElementById('f-weight').value=e.weight||'';
+  document.getElementById('f-morph').value=e.morph||'';
+  document.getElementById('f-notes').value=e.notes||'';
+  document.getElementById('f-updby').value=e.updatedBy||localStorage.getItem('srr_me')||'';
+
+  // Build individual cage inputs
+  var html='';
+  for(var i=1;i<=cageMax;i++){
+    var v=e.cages&&e.cages[i]?e.cages[i]:0;
+    html+='<div class="cage-slot">'
+      +'<div class="cage-slot-id">'+i+'</div>'
+      +'<input class="cage-slot-inp" type="number" min="0" id="cage-inp-'+i+'" value="'+(v||'')+'" placeholder="0">'
+      +'</div>';
+  }
+  document.getElementById('cage-slots').innerHTML=html;
+
+  renderStogs();
+  document.getElementById('save-btn').textContent='💾 သိမ်းရန် Save';
+  document.getElementById('save-btn').disabled=false;
+  document.getElementById('cage-modal').classList.add('open');
+}
+
+function renderStogs(){
+  var flags=['sick','skinny','handicap','medicine','cull','sell'];
+  flags.forEach(function(f){
+    var el=document.getElementById('stog-'+f);
+    if(!el)return;
+    el.className='stog'+(modalSt[f]?' on-'+f:'');
+  });
+}
+function toggleStog(f){modalSt[f]=!modalSt[f];renderStogs();}
+
+function saveCage(){
+  if(!editingKey)return;
+  var name=document.getElementById('f-updby').value.trim();
+  if(name) localStorage.setItem('srr_me',name);
+  if(!DATA[editingKey]) DATA[editingKey]={};
+  var e=DATA[editingKey];
+  var rr=getRR(editingKey);
+  var cageMax=CAGE_COUNT[rr.row];
+  var cages={};
+  for(var i=1;i<=cageMax;i++){
+    var inp=document.getElementById('cage-inp-'+i);
+    var v=inp?parseInt(inp.value)||0:0;
+    if(v>0) cages[i]=v;
+  }
+  e.cages    = cages;
+  e.weight   = document.getElementById('f-weight').value.trim();
+  e.morph    = document.getElementById('f-morph').value.trim();
+  e.notes    = document.getElementById('f-notes').value.trim();
+  e.updatedBy= name;
+  e.updatedAt= nowStr();
+  e.statuses = Object.assign({},modalSt);
+  saveData();
+  closeModal('cage-modal');
+  render();
+  showToast('✅ '+editingKey+' သိမ်းဆည်းပြီး · Saved');
+  pushKeyToSheet(editingKey, DATA[editingKey]);
+}
+
+// ── SELECT MODAL ──────────────────────────────────────────────────
+function openAddModal(){
+  selSide('left');
+  updateSelRack();
+  updateSelRowBtns();
+  document.getElementById('sel-modal').classList.add('open');
+}
+function selSide(s){
+  selSideVal=s;
+  var lb=document.getElementById('side-left-btn'),rb=document.getElementById('side-right-btn');
+  if(lb){lb.style.background=s==='left'?'var(--blue-lt)':'var(--bg)';lb.style.borderColor=s==='left'?'var(--blue)':'var(--border)';lb.style.color=s==='left'?'var(--blue)':'var(--text)';}
+  if(rb){rb.style.background=s==='right'?'var(--blue-lt)':'var(--bg)';rb.style.borderColor=s==='right'?'var(--blue)':'var(--border)';rb.style.color=s==='right'?'var(--blue)':'var(--text)';}
+  updateSelRack();
+}
+function updateSelRack(){
+  var racks=selSideVal==='left'?LEFT_RACKS:RIGHT_RACKS;
+  selRackVal=racks[0];
+  document.getElementById('sel-rack').innerHTML=racks.map(function(r){return'<option value="'+r+'">Row '+r+'</option>';}).join('');
+}
+function updateSelRowBtns(){
+  document.getElementById('sel-row-btns').innerHTML=ROWS.map(function(r){
+    var active=r===selRowVal;
+    return'<button type="button" onclick="selRow(\''+r+'\')" id="srb-'+r+'" style="flex:1;padding:8px 4px;border-radius:var(--r);border:1.5px solid '+(active?'var(--blue)':'var(--border)')+';background:'+(active?'var(--blue-lt)':'var(--bg)')+';color:'+(active?'var(--blue)':'var(--text)')+';font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer;transition:all .1s">Row '+r+'</button>';
+  }).join('');
+}
+function selRow(r){selRowVal=r;updateSelRowBtns();}
+function confirmSel(){
+  var rack=parseInt(document.getElementById('sel-rack').value);
+  var key=rack+''+selRowVal;
+  closeModal('sel-modal');
+  openCageModal(key);
+}
+
+// ── MODAL UTILS ───────────────────────────────────────────────────
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+['cage-modal','sel-modal'].forEach(function(id){
+  document.getElementById(id).addEventListener('click',function(e){if(e.target===this)closeModal(id);});
+});
+
+// ── EXPORT CSV ────────────────────────────────────────────────────
+function exportCSV(){
+  var rows=[['Side','Row Number','Sub-row','Key','Total BDs','Morph','Avg Weight (g)','Sick','Skinny','Handicap','Medicine','Cull','Sell','Notes','Updated By','Updated At']];
+  // Individual cage columns
+  var maxCages=35;
+  for(var i=1;i<=maxCages;i++) rows[0].push('Cage '+i);
+
+  ALL_KEYS.forEach(function(key){
+    var rr=getRR(key);
+    var side=LEFT_RACKS.indexOf(rr.rack)>-1?'Left':'Right';
+    var e=getEntry(key), st=e.statuses||{};
+    var total=totalInKey(key);
+    var row=[side,rr.rack,rr.row,key,total,e.morph||'',e.weight||'',
+      st.sick?'YES':'',st.skinny?'YES':'',st.handicap?'YES':'',st.medicine?'YES':'',st.cull?'YES':'',st.sell?'YES':'',
+      e.notes||'',e.updatedBy||'',e.updatedAt||''];
+    var cageMax=CAGE_COUNT[rr.row];
+    for(var i=1;i<=maxCages;i++) row.push(i<=cageMax?(e.cages&&e.cages[i]?e.cages[i]:''):'N/A');
+    rows.push(row);
+  });
+  var csv=rows.map(function(r){return r.map(function(v){return'"'+String(v).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
+  var a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='SRR2_BlackTubs_'+todayStr()+'.csv';a.click();
+  showToast('✅ CSV ထုတ်ယူပြီး · Exported!');
+}
+
+function clearAll(){
+  if(!confirm('ဒေတာအားလုံးဖျက်မည်လား?\nClear ALL data? This cannot be undone.'))return;
+  DATA={};saveData();render();showToast('ဖျက်ပြီး · Cleared');
+}
+
+// ── GOOGLE SHEETS LIVE SYNC ──────────────────────────────────────
+var SHEET_URL = 'https://script.google.com/macros/s/AKfycby7N9F5Prp6ISlkucpVXSqdOvwB3C-TaVEzpjcTplTLAR_n-2RsdXSK27mgqjLWgOFY/exec';
+var POLL_MS   = 20000;
+var pollTimer = null;
+var lastMod   = '';
+
+function setPill(label,bg,color){
+  var el=document.getElementById('sync-pill');
+  if(!el)return;
+  el.textContent=label;
+  el.style.background=bg; el.style.color=color; el.style.border='1px solid '+color+'55';
+}
+function pillOk(){setPill('⬤ Live','rgba(66,183,42,.25)','#fff');}
+function pillLoad(){setPill('⬤ Loading…','rgba(255,255,255,.15)','rgba(255,255,255,.8)');}
+function pillSaving(){setPill('⬤ Saving…','rgba(255,193,7,.25)','#fff8e1');}
+function pillOff(){setPill('⬤ Offline','rgba(255,255,255,.1)','rgba(255,255,255,.5)');}
+function pillReady(){setPill('⬤ Ready','rgba(66,183,42,.25)','#fff');}
+
+// Load all data from Sheet
+function loadFromSheet(silent){
+  if(!SHEET_URL){ pillOff(); hideLoading(); return; }
+  if(!silent) pillLoad();
+  fetch(SHEET_URL+'?action=get_all&t='+Date.now())
+    .then(function(r){return r.json();})
+    .then(function(d){
+      if(d.status==='ok'&&d.data){
+        DATA=d.data;
+        lastMod=d.lastModified||'';
+        saveData();
+        render();
+        pillOk();
+        hideLoading();
+        if(!silent){
+          var ls=document.getElementById('last-sync');
+          if(ls&&d.lastModified)ls.textContent='Updated: '+String(d.lastModified).slice(11,16);
+        }
+      } else { pillOff(); hideLoading(); }
+    })
+    .catch(function(){ pillOff(); hideLoading(); render(); if(!silent) showToast('⚠️ Offline — showing local data'); });
+}
+
+function hideLoading(){
+  var el=document.getElementById('loading-overlay');
+  if(el) el.style.display='none';
+}
+
+// Save one key to Sheet
+function pushKeyToSheet(key, entry){
+  if(!SHEET_URL) return;
+  pillSaving();
+  fetch(SHEET_URL,{method:'POST',body:JSON.stringify({action:'save_entry',key:key,entry:entry,ts:nowStr()})})
+    .then(function(r){return r.json();})
+    .then(function(d){
+      pillOk();
+      var ls=document.getElementById('last-sync');
+      if(ls) ls.textContent='Saved: '+nowStr().slice(11,16);
+    })
+    .catch(function(){ pillOff(); showToast('⚠️ Offline — saved locally only'); });
+}
+
+// Sync all local data to Sheet
+function syncAll(){
+  if(!SHEET_URL){ showToast('⚠️ No Sheet URL — Sheet URL မရှိပါ'); return; }
+  pillSaving();
+  showToast('☁️ Syncing all data…');
+  fetch(SHEET_URL,{method:'POST',body:JSON.stringify({action:'sync_all',data:DATA,ts:nowStr()})})
+    .then(function(r){return r.json();})
+    .then(function(d){
+      pillOk();
+      var ls=document.getElementById('last-sync');
+      if(ls) ls.textContent='Synced: '+nowStr().slice(11,16);
+      showToast('✅ အားလုံး Sheet သို့သိမ်းပြီး · All synced!');
+    })
+    .catch(function(){ pillOff(); showToast('⚠️ Sync failed — ချိတ်ဆက်မှုစစ်ပါ'); });
+}
+
+// Poll for changes every 20s
+function startPolling(){
+  if(pollTimer) clearInterval(pollTimer);
+  pollTimer=setInterval(function(){
+    if(!SHEET_URL) return;
+    fetch(SHEET_URL+'?action=get_all&t='+Date.now())
+      .then(function(r){return r.json();})
+      .then(function(d){
+        if(d.status==='ok'&&d.data&&d.lastModified&&d.lastModified!==lastMod){
+          DATA=d.data; lastMod=d.lastModified||'';
+          saveData(); render(); pillOk();
+          var ls=document.getElementById('last-sync');
+          if(ls) ls.textContent='Updated: '+String(d.lastModified).slice(11,16);
+          showToast('🔄 အသစ်ပြောင်းလဲမှုများလာပြီ · Updated by colleague',3000);
+        } else { pillOk(); }
+      })
+      .catch(function(){ pillOff(); });
+  }, POLL_MS);
+}
+
+// saveCage already defined above with pushKeyToSheet call built in
+
+// ── INIT ──────────────────────────────────────────────────────────
+// Always render local data first so layout is visible immediately
+render();
+hideLoading();
+if(SHEET_URL){
+  // Then load from sheet in background
+  setTimeout(function(){
+    loadFromSheet(false);
+    startPolling();
+  }, 100);
+} else {
+  pillOff();
+}
+</script>
+</body>
+</html>
